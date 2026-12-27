@@ -270,17 +270,36 @@ links.querySelectorAll("a").forEach(link=>{
 
 document.getElementById("year").textContent=new Date().getFullYear();
 
-document.getElementById("bookingForm").addEventListener("submit",function(e){
+document.getElementById("bookingForm").addEventListener("submit", async function(e) {
   e.preventDefault();
-  if(!this.reportValidity()) return;
 
-  const name=document.getElementById("name").value.trim();
-  const phone=document.getElementById("phone").value.trim();
-  const event=document.getElementById("event").value;
-  const date=document.getElementById("date").value;
-  const message=document.getElementById("message").value.trim();
+  if (!this.reportValidity()) return;
 
-  const text=
+  const name = document.getElementById("name").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const event = document.getElementById("event").value;
+  const date = document.getElementById("date").value;
+  const message = document.getElementById("message").value.trim();
+
+  const button = this.querySelector('button[type="submit"]');
+  button.disabled = true;
+  button.textContent = "बुकिंग सेव हो रही है...";
+
+  try {
+    const { error } = await supabaseClient
+      .from("bookings")
+      .insert({
+        customer_name: name,
+        mobile_number: phone,
+        wedding_date: date,
+        event_address: message,
+        service: event,
+        booking_status: "नई बुकिंग"
+      });
+
+    if (error) throw error;
+
+    const whatsappText =
 `नमस्ते Bitu Kumar Ajay Studio!
 
 मुझे बुकिंग की जानकारी चाहिए।
@@ -291,7 +310,20 @@ Service: ${event}
 कार्यक्रम की तारीख: ${date}
 अन्य जानकारी: ${message}`;
 
-  window.open("https://wa.me/918207630942?text="+encodeURIComponent(text),"_blank");
+    window.open(
+      "https://wa.me/918207630942?text=" + encodeURIComponent(whatsappText),
+      "_blank"
+    );
+
+    alert("आपकी बुकिंग सफलतापूर्वक सेव हो गई है!");
+    this.reset();
+
+  } catch (error) {
+    alert("बुकिंग सेव नहीं हुई: " + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "WhatsApp पर Enquiry भेजें ↗";
+  }
 });
 </script>
 <section class="services" id="admin-login">
