@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101012">
@@ -86,6 +87,14 @@ footer h2{color:var(--gold);font-size:24px;margin-bottom:8px}
  .about img{height:330px}
 }
 </style>
+ <script>
+const SUPABASE_URL = "https://gtuevhhnbtsfwkugknwy.supabase.co";
+const SUPABASE_KEY = "sb_publishable_G1--Nl9McWeuTikn4Bwz_w_KA2uBO3p";
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+</script>
 </head>
 <body>
 
