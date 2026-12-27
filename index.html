@@ -664,5 +664,132 @@ document.getElementById("customerLogout")
 });
 </script>
 
+
+<!-- STUDIO ADMIN MEDIA UPLOAD -->
+<section id="adminMediaUpload" class="services" hidden>
+  <div class="container">
+    <h2>ग्राहक की फोटो और वीडियो अपलोड</h2>
+    <p>ग्राहक चुनें और उसकी फाइलें अपलोड करें।</p>
+
+    <label for="mediaCustomer">ग्राहक चुनें</label>
+    <select id="mediaCustomer">
+      <option value="">ग्राहक चुनें</option>
+    </select>
+
+    <br><br>
+
+    <label for="mediaFiles">फोटो और वीडियो चुनें</label>
+    <input
+      id="mediaFiles"
+      type="file"
+      accept="image/*,video/*"
+      multiple
+    >
+
+    <br><br>
+
+    <button type="button" id="uploadMediaButton">
+      फोटो और वीडियो अपलोड करें
+    </button>
+
+    <p id="mediaUploadStatus"></p>
+  </div>
+</section>
+
+<script>
+(async function setupAdminMediaUpload() {
+  const section = document.getElementById("adminMediaUpload");
+  const customerSelect = document.getElementById("mediaCustomer");
+  const fileInput = document.getElementById("mediaFiles");
+  const uploadButton = document.getElementById("uploadMediaButton");
+  const status = document.getElementById("mediaUploadStatus");
+
+  const { data: sessionData } =
+    await supabaseClient.auth.getSession();
+
+  if (!sessionData.session) return;
+
+  const { data: isAdmin, error: adminError } =
+    await supabaseClient.rpc("is_studio_admin");
+
+  if (adminError || isAdmin !== true) return;
+
+  section.hidden = false;
+  status.textContent = "ग्राहकों की सूची लोड हो रही है...";
+
+  const { data: customers, error } = await supabaseClient
+    .from("studio_customers")
+    .select("full_name, customer_code, auth_user_id")
+    .order("full_name");
+
+  if (error) {
+    status.textContent = "ग्राहक सूची नहीं मिली: " + error.message;
+    return;
+  }
+
+  customers.forEach(function(customer) {
+    if (!customer.auth_user_id) return;
+
+    const option = document.createElement("option");
+    option.value = customer.auth_user_id;
+    option.textContent =
+      customer.full_name + " (" + customer.customer_code + ")";
+    customerSelect.appendChild(option);
+  });
+
+  status.textContent = "ग्राहक चुनकर फाइलें अपलोड कर सकते हैं।";
+
+  uploadButton.addEventListener("click", async function() {
+    const customerId = customerSelect.value;
+    const files = Array.from(fileInput.files || []);
+
+    if (!customerId) {
+      status.textContent = "पहले ग्राहक चुनिए।";
+      return;
+    }
+
+    if (files.length === 0) {
+      status.textContent = "पहले फोटो या वीडियो चुनिए।";
+      return;
+    }
+
+    uploadButton.disabled = true;
+    let uploaded = 0;
+
+    try {
+      for (const file of files) {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const filePath =
+          customerId + "/" + Date.now() + "-" + uploaded + "-" + safeName;
+
+        const { error: uploadError } = await supabaseClient.storage
+          .from("customer-media")
+          .upload(filePath, file, {
+            upsert: false,
+            contentType: file.type
+          });
+
+        if (uploadError) throw uploadError;
+
+        uploaded++;
+        status.textContent =
+          uploaded + " / " + files.length + " फाइल अपलोड हुई।";
+      }
+
+      status.textContent =
+        "सफल! कुल " + uploaded + " फाइल अपलोड हुईं।";
+
+      fileInput.value = "";
+    } catch (error) {
+      status.textContent =
+        "अपलोड में समस्या: " + error.message +
+        " (अब तक " + uploaded + " फाइल अपलोड हुईं)";
+    } finally {
+      uploadButton.disabled = false;
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
