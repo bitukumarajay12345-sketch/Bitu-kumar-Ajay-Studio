@@ -468,12 +468,55 @@ async function loadAdminPanel() {
     ];
 
     details.forEach(function(line) {
-      const p = document.createElement("p");
-      p.textContent = line;
-      card.appendChild(p);
-    });
+  const p = document.createElement("p");
+  p.textContent = line;
+  card.appendChild(p);
+});
 
-    list.appendChild(card);
+const statusLabel = document.createElement("label");
+statusLabel.textContent = "बुकिंग का Status बदलें:";
+card.appendChild(statusLabel);
+
+const statusSelect = document.createElement("select");
+
+["New Booking", "Confirmed", "Completed"].forEach(function(value) {
+  const option = document.createElement("option");
+  option.value = value;
+  option.textContent = value;
+  statusSelect.appendChild(option);
+});
+
+statusSelect.value = item.booking_status || "New Booking";
+card.appendChild(statusSelect);
+
+const updateButton = document.createElement("button");
+updateButton.type = "button";
+updateButton.className = "btn";
+updateButton.textContent = "Status Update करें";
+
+updateButton.addEventListener("click", async function() {
+  updateButton.disabled = true;
+  updateButton.textContent = "अपडेट हो रहा है...";
+
+  try {
+    const { error } = await supabaseClient
+      .from("bookings")
+      .update({ booking_status: statusSelect.value })
+      .eq("id", item.id);
+
+    if (error) throw error;
+
+    item.booking_status = statusSelect.value;
+    updateButton.textContent = "अपडेट सफल!";
+  } catch (error) {
+    alert("Status अपडेट नहीं हुआ: " + error.message);
+    updateButton.disabled = false;
+    updateButton.textContent = "Status Update करें";
+  }
+});
+
+card.appendChild(updateButton);
+list.appendChild(card);
   });
 }
 
