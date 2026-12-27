@@ -569,5 +569,100 @@ document.getElementById("customerForm")
   }
 });
 </script>
+
+<!-- CUSTOMER LOGIN -->
+<section id="customerLoginSection" class="services">
+  <div class="container">
+    <h2>ग्राहक लॉगिन</h2>
+    <p>अपनी शादी की फोटो और वीडियो देखने के लिए लॉगिन करें।</p>
+
+    <form id="customerLoginForm">
+      <input
+        id="customerLoginMobile"
+        type="tel"
+        placeholder="मोबाइल नंबर"
+        required
+      />
+
+      <input
+        id="customerLoginPin"
+        type="password"
+        inputmode="numeric"
+        maxlength="6"
+        placeholder="6 अंकों का PIN"
+        required
+      />
+
+      <button type="submit">लॉगिन करें</button>
+    </form>
+
+    <p id="customerLoginStatus"></p>
+
+    <div id="customerWelcome" hidden>
+      <h3 id="customerWelcomeName"></h3>
+      <p id="customerWelcomeCode"></p>
+      <p>आपका लॉगिन सफल हुआ।</p>
+      <button type="button" id="customerLogout">लॉगआउट</button>
+    </div>
+  </div>
+</section>
+
+<script>
+document.getElementById("customerLoginForm")
+.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const status = document.getElementById("customerLoginStatus");
+  const mobile = document.getElementById("customerLoginMobile").value.trim();
+  const pin = document.getElementById("customerLoginPin").value.trim();
+
+  status.textContent = "लॉगिन हो रहा है...";
+
+  try {
+    const { data, error } =
+      await supabaseClient.functions.invoke("customer-login", {
+        body: { mobile: mobile, pin: pin }
+      });
+
+    if (error) throw error;
+    if (!data || !data.session) {
+      throw new Error(data?.error || "लॉगिन नहीं हुआ।");
+    }
+
+    const { error: sessionError } =
+      await supabaseClient.auth.setSession({
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token
+      });
+
+    if (sessionError) throw sessionError;
+
+    document.getElementById("customerLoginForm").hidden = true;
+    document.getElementById("customerWelcome").hidden = false;
+
+    document.getElementById("customerWelcomeName").textContent =
+      "नमस्ते, " + (data.customer?.full_name || data.customer?.name || "ग्राहक");
+
+    document.getElementById("customerWelcomeCode").textContent =
+      "Customer Code: " + (data.customer?.customer_code || "");
+
+    status.textContent = "";
+  } catch (error) {
+    status.textContent = "लॉगिन में समस्या: " + error.message;
+  }
+});
+
+document.getElementById("customerLogout")
+.addEventListener("click", async function() {
+  await supabaseClient.auth.signOut();
+
+  document.getElementById("customerLoginForm").hidden = false;
+  document.getElementById("customerWelcome").hidden = true;
+  document.getElementById("customerLoginPin").value = "";
+  document.getElementById("customerLoginStatus").textContent =
+    "आप लॉगआउट हो गए हैं।";
+});
+</script>
+
 </body>
 </html>
