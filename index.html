@@ -633,70 +633,128 @@ async function loadCustomerGallery() {
     gallery.innerHTML = "";
 
     if (!files || files.length === 0) {
-      gallery.textContent =
-        "अभी आपके लिए कोई फोटो या वीडियो अपलोड नहीं हुई है।";
+      gallery.textContent = "अभी आपके लिए कोई फोटो या वीडियो अपलोड नहीं हुई है।";
       return;
     }
+
+    if (!document.getElementById("premiumGalleryStyle")) {
+      const style = document.createElement("style");
+      style.id = "premiumGalleryStyle";
+      style.textContent = `
+        #customerGallery {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+          gap: 18px;
+          margin-top: 22px;
+        }
+        .premium-gallery-section {
+          grid-column: 1 / -1;
+          color: #d7b46a;
+          font-size: 22px;
+          margin: 15px 0 0;
+          border-bottom: 1px solid #d7b46a;
+          padding-bottom: 10px;
+        }
+        .premium-gallery-card {
+          background: #171719;
+          border: 1px solid #9b7b42;
+          border-radius: 14px;
+          padding: 10px;
+          overflow: hidden;
+        }
+        .premium-gallery-card img,
+        .premium-gallery-card video {
+          width: 100%;
+          display: block;
+          border-radius: 9px;
+          object-fit: contain;
+          max-height: 320px;
+          background: #000;
+        }
+        .premium-gallery-download {
+          display: block;
+          text-align: center;
+          background: #d7b46a;
+          color: #111;
+          padding: 11px;
+          margin-top: 12px;
+          border-radius: 8px;
+          text-decoration: none;
+          font-weight: bold;
+        }
+      `;
+      document.head.appendChild(style);
+    }
+
+    const photos = [];
+    const videos = [];
 
     for (const file of files) {
       if (!file.name || file.name === ".emptyFolderPlaceholder") continue;
 
-      const path = uid + "/" + file.name;
-
-      const { data: signed, error: signedError } =
-        await supabaseClient.storage
-          .from("customer-media")
-          .createSignedUrl(path, 3600);
-
-      if (signedError) continue;
-
-      const url = signed.signedUrl;
-      const type = file.metadata?.mimetype || "";
       const name = file.name.toLowerCase();
+      const type = file.metadata?.mimetype || "";
 
-      const item = document.createElement("div");
-      item.style.margin = "15px 0";
-      item.style.padding = "10px";
-      item.style.border = "1px solid #777";
-      item.style.borderRadius = "8px";
-
-      if (type.startsWith("video/") ||
-          /\.(mp4|mov|webm|m4v)$/i.test(name)) {
-        const video = document.createElement("video");
-        video.src = url;
-        video.controls = true;
-        video.style.width = "100%";
-        item.appendChild(video);
-      } else if (type.startsWith("image/") ||
-                 /\.(jpg|jpeg|png|webp|gif)$/i.test(name)) {
-        const img = document.createElement("img");
-        img.src = url;
-        img.alt = "आपकी फोटो";
-        img.style.width = "100%";
-        img.style.borderRadius = "6px";
-        item.appendChild(img);
-      } else {
-        const fileName = document.createElement("p");
-        fileName.textContent = file.name;
-        item.appendChild(fileName);
+      if (type.startsWith("video/") || /\.(mp4|mov|webm|m4v)$/i.test(name)) {
+        videos.push(file);
+      } else if (type.startsWith("image/") || /\.(jpg|jpeg|png|webp|gif)$/i.test(name)) {
+        photos.push(file);
       }
-
-      const download = document.createElement("a");
-      download.href = url;
-      download.target = "_blank";
-      download.rel = "noopener";
-      download.textContent = "फोटो / वीडियो खोलें और डाउनलोड करें";
-      download.style.display = "block";
-      download.style.marginTop = "10px";
-
-      item.appendChild(download);
-      gallery.appendChild(item);
     }
 
-    if (!gallery.children.length) {
-      gallery.textContent =
-        "अभी कोई देखने योग्य फोटो या वीडियो नहीं मिली।";
+    async function showFiles(items, heading, isVideo) {
+      if (!items.length) return;
+
+      const title = document.createElement("h3");
+      title.className = "premium-gallery-section";
+      title.textContent = heading;
+      gallery.appendChild(title);
+
+      for (const file of items) {
+        const path = uid + "/" + file.name;
+
+        const { data: signed, error: signedError } =
+          await supabaseClient.storage
+            .from("customer-media")
+            .createSignedUrl(path, 3600);
+
+        if (signedError || !signed?.signedUrl) continue;
+
+        const card = document.createElement("div");
+        card.className = "premium-gallery-card";
+
+        const media = document.createElement(isVideo ? "video" : "img");
+        media.src = signed.signedUrl;
+
+        if (isVideo) {
+          media.controls = true;
+          media.preload = "metadata";
+        } else {
+          media.alt = "आपकी शादी की फोटो";
+          media.loading = "lazy";
+        }
+
+        card.appendChild(media);
+
+        const download = document.createElement("a");
+        download.href = signed.signedUrl;
+        download.target = "_blank";
+        download.rel = "noopener";
+        download.className = "premium-gallery-download";
+        download.textContent = "फोटो / वीडियो खोलें और डाउनलोड करें";
+
+        card.appendChild(download);
+        gallery.appendChild(card);
+      }
     }
+
+    if (!photos.length && !videos.length) {
+      gallery.textContent = "अभी कोई फोटो या वीडियो नहीं मिली।";
+      return;
+    }
+
+    await showFiles(photos, "📸 आपकी शादी की फोटो", false);
+    await showFiles(videos, "🎬 आपकी शादी के वीडियो", true);
 
   } catch (error) {
     gallery.textContent = "फाइल लोड नहीं हुई: " + error.message;
