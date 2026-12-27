@@ -452,5 +452,112 @@ supabaseClient.auth.onAuthStateChange(function() {
 
 loadAdminPanel();
 </script>
+<section id="customerManagement" class="services" hidden>
+  <div class="container">
+    <div class="heading">
+      <div class="kicker">Customer Management</div>
+      <h2>Add New <span class="gold">Customer</span></h2>
+      <p>नए ग्राहक का अकाउंट बनाएँ।</p>
+    </div>
+
+    <form id="customerForm">
+      <h3>Customer Details</h3>
+
+      <label for="customerName">ग्राहक का नाम</label>
+      <input id="customerName" required minlength="2"
+        maxlength="100" placeholder="पूरा नाम">
+
+      <label for="customerMobile">मोबाइल नंबर</label>
+      <input id="customerMobile" type="tel" required
+        pattern="[0-9]{10}" maxlength="10"
+        placeholder="10 अंकों का नंबर">
+
+      <label for="customerWeddingDate">शादी की तारीख</label>
+      <input id="customerWeddingDate" type="date" required>
+
+      <label for="customerPin">6 अंकों का Customer PIN</label>
+      <input id="customerPin" type="password" required
+        inputmode="numeric" pattern="[0-9]{6}"
+        maxlength="6" placeholder="6 अंकों का PIN">
+
+      <button class="btn" type="submit" id="createCustomerBtn">
+        Create Customer
+      </button>
+
+      <p id="customerMessage" role="status"></p>
+      <div id="customerResult"></div>
+    </form>
+  </div>
+</section>
+
+<script>
+const customerSection = document.getElementById("customerManagement");
+
+async function checkCustomerAdmin() {
+  const { data: sessionData } =
+    await supabaseClient.auth.getSession();
+
+  if (!sessionData.session) {
+    customerSection.hidden = true;
+    return;
+  }
+
+  const { data, error } =
+    await supabaseClient.rpc("is_studio_admin");
+
+  customerSection.hidden = !!error || data !== true;
+}
+
+supabaseClient.auth.onAuthStateChange(function() {
+  setTimeout(checkCustomerAdmin, 0);
+});
+
+checkCustomerAdmin();
+
+document.getElementById("customerForm")
+.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("customerMessage");
+  const result = document.getElementById("customerResult");
+  const button = document.getElementById("createCustomerBtn");
+
+  message.textContent = "ग्राहक का अकाउंट बनाया जा रहा है...";
+  result.textContent = "";
+  button.disabled = true;
+
+  try {
+    const { data, error } =
+      await supabaseClient.functions.invoke(
+        "admin-create-customer",
+        {
+          body: {
+            name: document.getElementById("customerName").value.trim(),
+            mobile: document.getElementById("customerMobile").value.trim(),
+            wedding_date: document.getElementById("customerWeddingDate").value,
+            pin: document.getElementById("customerPin").value
+          }
+        }
+      );
+
+    if (error) throw error;
+    if (!data || !data.success) {
+      throw new Error(data?.error || "ग्राहक नहीं बन पाया।");
+    }
+
+    message.textContent = "ग्राहक सफलतापूर्वक बन गया!";
+    result.textContent =
+      "Customer Code: " + data.customer_code +
+      " | नाम: " + data.customer_name;
+
+    this.reset();
+
+  } catch (error) {
+    message.textContent = "Error: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
 </body>
 </html>
