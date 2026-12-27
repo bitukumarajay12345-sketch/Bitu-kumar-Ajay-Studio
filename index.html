@@ -723,28 +723,82 @@ async function loadCustomerGallery() {
         const card = document.createElement("div");
         card.className = "premium-gallery-card";
 
-        const media = document.createElement(isVideo ? "video" : "img");
-        media.src = signed.signedUrl;
+        const card = document.createElement("div");
+card.className = "premium-gallery-card";
 
-        if (isVideo) {
-          media.controls = true;
-          media.preload = "metadata";
-        } else {
-          media.alt = "आपकी शादी की फोटो";
-          media.loading = "lazy";
-        }
+const media = document.createElement(isVideo ? "video" : "img");
+media.src = signed.signedUrl;
 
-        card.appendChild(media);
+if (isVideo) {
+  media.controls = true;
+  media.preload = "metadata";
+  media.setAttribute("playsinline", "");
 
-        const download = document.createElement("a");
-        download.href = signed.signedUrl;
-        download.target = "_blank";
-        download.rel = "noopener";
-        download.className = "premium-gallery-download";
-        download.textContent = "फोटो / वीडियो खोलें और डाउनलोड करें";
+  media.addEventListener("dblclick", async function() {
+    if (media.requestFullscreen) {
+      await media.requestFullscreen();
+    }
+  });
 
-        card.appendChild(download);
-        gallery.appendChild(card);
+} else {
+  media.alt = "आपकी शादी की फोटो";
+  media.loading = "lazy";
+  media.style.cursor = "zoom-in";
+
+  media.addEventListener("click", function() {
+    const viewer = document.createElement("div");
+
+    viewer.style.position = "fixed";
+    viewer.style.inset = "0";
+    viewer.style.background = "rgba(0,0,0,0.96)";
+    viewer.style.zIndex = "99999";
+    viewer.style.display = "flex";
+    viewer.style.alignItems = "center";
+    viewer.style.justifyContent = "center";
+    viewer.style.padding = "15px";
+
+    const bigImage = document.createElement("img");
+    bigImage.src = signed.signedUrl;
+    bigImage.style.maxWidth = "100%";
+    bigImage.style.maxHeight = "90vh";
+    bigImage.style.objectFit = "contain";
+
+    const close = document.createElement("button");
+    close.textContent = "✕ बंद करें";
+    close.style.position = "absolute";
+    close.style.top = "20px";
+    close.style.right = "20px";
+    close.style.padding = "12px 18px";
+    close.style.background = "#d7b46a";
+    close.style.color = "#111";
+    close.style.border = "none";
+    close.style.borderRadius = "8px";
+
+    close.onclick = function() {
+      viewer.remove();
+    };
+
+    viewer.addEventListener("click", function(e) {
+      if (e.target === viewer) viewer.remove();
+    });
+
+    viewer.appendChild(bigImage);
+    viewer.appendChild(close);
+    document.body.appendChild(viewer);
+  });
+}
+
+card.appendChild(media);
+
+const download = document.createElement("a");
+download.href = signed.signedUrl;
+download.target = "_blank";
+download.rel = "noopener";
+download.className = "premium-gallery-download";
+download.textContent = "फोटो / वीडियो खोलें और डाउनलोड करें";
+
+card.appendChild(download);
+gallery.appendChild(card);
       }
     }
 
