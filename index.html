@@ -335,7 +335,17 @@ document.getElementById("adminLoginForm").addEventListener("submit", async funct
       password: password
     });
 
-    if (error) throw error;
+if (error) {
+  let details = "";
+  if (error.context) {
+    try {
+      details = await error.context.json();
+    } catch (_) {}
+  }
+  throw new Error(
+    details?.details || details?.error || error.message
+  );
+}
 
     const { data: isAdmin, error: adminError } =
       await supabaseClient.rpc("is_studio_admin");
