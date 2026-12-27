@@ -351,5 +351,106 @@ document.getElementById("adminLoginForm").addEventListener("submit", async funct
   }
 });
 </script>
+<section id="adminPanel" hidden class="services">
+  <div class="container">
+    <div class="heading">
+      <div class="kicker">Studio Dashboard</div>
+      <h2>Admin <span class="gold">Panel</span></h2>
+      <p>Bitu Kumar Ajay Studio का कंट्रोल पैनल</p>
+    </div>
+
+    <div class="card">
+      <h3>आपकी Bookings</h3>
+      <button class="btn" id="refreshBookings">Refresh Bookings</button>
+      <p id="bookingStatus">बुकिंग लोड हो रही हैं...</p>
+      <div id="bookingList"></div>
+      <button class="btn" id="adminLogout">Logout</button>
+    </div>
+  </div>
+</section>
+
+<script>
+async function loadAdminPanel() {
+  const panel = document.getElementById("adminPanel");
+  const status = document.getElementById("bookingStatus");
+  const list = document.getElementById("bookingList");
+
+  const { data: sessionData } =
+    await supabaseClient.auth.getSession();
+
+  if (!sessionData.session) {
+    panel.hidden = true;
+    return;
+  }
+
+  const { data: isAdmin, error: adminError } =
+    await supabaseClient.rpc("is_studio_admin");
+
+  if (adminError || isAdmin !== true) {
+    panel.hidden = true;
+    return;
+  }
+
+  panel.hidden = false;
+  status.textContent = "बुकिंग लोड हो रही हैं...";
+  list.replaceChildren();
+
+  const { data, error } = await supabaseClient
+    .from("bookings")
+    .select("customer_name,mobile_number,wedding_date,event_address,service,booking_status,created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    status.textContent = "बुकिंग लोड नहीं हुई: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    status.textContent = "अभी कोई बुकिंग नहीं आई है।";
+    return;
+  }
+
+  status.textContent = "कुल बुकिंग: " + data.length;
+
+  data.forEach(function(item) {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const details = [
+      "नाम: " + item.customer_name,
+      "मोबाइल: " + item.mobile_number,
+      "तारीख: " + (item.wedding_date || "नहीं दी गई"),
+      "जगह: " + (item.event_address || "नहीं दी गई"),
+      "Service: " + (item.service || "नहीं दी गई"),
+      "स्थिति: " + (item.booking_status || "नई बुकिंग")
+    ];
+
+    details.forEach(function(line) {
+      const p = document.createElement("p");
+      p.textContent = line;
+      card.appendChild(p);
+    });
+
+    list.appendChild(card);
+  });
+}
+
+document.getElementById("refreshBookings")
+  .addEventListener("click", loadAdminPanel);
+
+document.getElementById("adminLogout")
+  .addEventListener("click", async function() {
+    await supabaseClient.auth.signOut();
+    document.getElementById("adminPanel").hidden = true;
+    document.getElementById("bookingStatus").textContent =
+      "आप लॉगआउट हो गए हैं।";
+  });
+
+supabaseClient.auth.onAuthStateChange(function() {
+  loadAdminPanel();
+});
+
+loadAdminPanel();
+</script>
 </body>
 </html>
