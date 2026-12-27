@@ -516,6 +516,39 @@ updateButton.addEventListener("click", async function() {
 });
 
 card.appendChild(updateButton);
+ // Delete Booking Button
+const deleteButton = document.createElement("button");
+deleteButton.type = "button";
+deleteButton.textContent = "बुकिंग Delete करें";
+deleteButton.style.background = "#b3261e";
+deleteButton.style.color = "#ffffff";
+deleteButton.style.padding = "10px";
+deleteButton.style.margin = "10px";
+deleteButton.style.border = "none";
+deleteButton.style.borderRadius = "6px";
+
+deleteButton.addEventListener("click", async function() {
+  if (!confirm("क्या आप यह बुकिंग हमेशा के लिए Delete करना चाहते हैं?")) return;
+
+  deleteButton.disabled = true;
+
+  try {
+    const { error } = await supabaseClient
+      .from("bookings")
+      .delete()
+      .eq("id", item.id);
+
+    if (error) throw error;
+
+    card.remove();
+    status.textContent = "बुकिंग Delete हो गई।";
+  } catch (error) {
+    alert("Delete नहीं हुआ: " + error.message);
+    deleteButton.disabled = false;
+  }
+});
+
+card.appendChild(deleteButton);
 list.appendChild(card);
   });
 }
