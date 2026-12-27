@@ -294,5 +294,62 @@ Service: ${event}
   window.open("https://wa.me/918207630942?text="+encodeURIComponent(text),"_blank");
 });
 </script>
+<section class="services" id="admin-login">
+  <div class="container">
+    <div class="heading">
+      <div class="kicker">Studio Access</div>
+      <h2>Admin <span class="gold">Login</span></h2>
+      <p>केवल अधिकृत स्टूडियो एडमिन के लिए।</p>
+    </div>
+
+    <form id="adminLoginForm">
+      <h3>Studio Admin Login</h3>
+
+      <label for="adminEmail">Admin Email</label>
+      <input id="adminEmail" type="email" required
+        placeholder="अपना एडमिन ईमेल लिखें">
+
+      <label for="adminPassword">Password</label>
+      <input id="adminPassword" type="password" required
+        placeholder="अपना पासवर्ड लिखें">
+
+      <button class="btn" type="submit">Login</button>
+      <p id="adminMessage" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<script>
+document.getElementById("adminLoginForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("adminMessage");
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value;
+
+  message.textContent = "Login जाँच हो रही है...";
+
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+    if (error) throw error;
+
+    const { data: isAdmin, error: adminError } =
+      await supabaseClient.rpc("is_studio_admin");
+
+    if (adminError || isAdmin !== true) {
+      await supabaseClient.auth.signOut();
+      throw new Error("यह अकाउंट स्टूडियो एडमिन नहीं है।");
+    }
+
+    message.textContent = "Admin Login सफल! अगला कदम Admin Panel बनाना है।";
+  } catch (error) {
+    message.textContent = "Login नहीं हुआ: " + error.message;
+  }
+});
+</script>
 </body>
 </html>
