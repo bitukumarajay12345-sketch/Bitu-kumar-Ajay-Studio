@@ -616,6 +616,10 @@ setBookingStatusColor();
 
 statusSelect.addEventListener("change", setBookingStatusColor);
 card.appendChild(statusSelect);
+statusSelect.style.fontWeight = "bold";
+statusSelect.style.padding = "10px";
+statusSelect.style.borderRadius = "8px";
+statusSelect.style.border = "1px solid #d7b46a";
 
 const updateButton = document.createElement("button");
 updateButton.type = "button";
