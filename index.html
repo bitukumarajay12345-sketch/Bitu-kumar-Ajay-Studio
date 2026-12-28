@@ -86,6 +86,49 @@ footer h2{color:var(--gold);font-size:24px;margin-bottom:8px}
  .hero{min-height:580px}
  .about img{height:330px}
 }
+ /* PREMIUM DASHBOARD DESIGN */
+#dashboardSummary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+
+#dashboardSummary .card {
+  background: linear-gradient(145deg, #29251c, #19191c);
+  border: 1px solid #d6b568;
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 5px 18px #00000055;
+}
+
+#dashboardSummary h3 {
+  color: #d6b568;
+  margin-bottom: 14px;
+}
+
+#dashboardSummary p {
+  color: #f8f6f0;
+  margin: 9px 0;
+  font-size: 14px;
+}
+
+#dashboardSummary h4 {
+  color: #d6b568;
+  margin: 18px 0 10px;
+}
+
+#dashboardSummary hr {
+  border: 0;
+  border-top: 1px solid #d6b56866;
+  margin: 14px 0;
+}
+
+@media(max-width:480px) {
+  #dashboardSummary {
+    grid-template-columns: 1fr;
+  }
+}
 </style>
  <script>
 const SUPABASE_URL = "https://gtuevhhnbtsfwkugknwy.supabase.co";
