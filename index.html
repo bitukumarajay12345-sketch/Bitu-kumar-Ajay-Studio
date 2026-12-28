@@ -439,7 +439,7 @@ async function loadAdminPanel() {
 
   const { data, error } = await supabaseClient
     .from("bookings")
-    .select("id,customer_name,mobile_number,wedding_date,event_address,service,booking_status,created_at")
+    .select("id,customer_name,mobile_number,wedding_date,event_address,service,booking_status,booking_amount,created_at")
     .order("created_at", { ascending: false });
 
   if (error) {
