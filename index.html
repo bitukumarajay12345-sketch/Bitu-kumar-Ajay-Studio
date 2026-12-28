@@ -466,7 +466,8 @@ const completedBookings = data.filter(item =>
   String(item.booking_status || "").trim().toLowerCase() === "completed"
 );
 
-const newBookings = data.filter(item =>
+console.log("STATUS CHECK:", JSON.stringify(data.map(item => item.booking_status)));
+ const newBookings = data.filter(item =>
   String(item.booking_status || "").trim().toLowerCase().includes("new")
 );
 
