@@ -458,6 +458,7 @@ async function loadAdminPanel() {
  // PROFESSIONAL DASHBOARD SUMMARY
 const totalBookings = data.length;
 console.log("Booking Status:", data.map(item => item.booking_status));
+ dashboard.innerHTML = "<p>जाँच: " + JSON.stringify(data.map(item => item.booking_status)) + "</p>";
 
 const confirmedBookings = data.filter(
   item => item.booking_status === "Confirmed"
