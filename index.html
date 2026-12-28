@@ -469,9 +469,10 @@ const completedBookings = data.filter(item =>
 console.log("STATUS CHECK:", JSON.stringify(data.map(item => item.booking_status)));
 const newBookings = data.filter(item => {
   const bookingStatus = String(item.booking_status || "").trim().toLowerCase();
-  return bookingStatus === "new booking";
-}); 
 
+  return bookingStatus !== "confirmed" &&
+         bookingStatus !== "completed";
+});
 const confirmedAmount = confirmedBookings.reduce(
   (sum, item) => sum + Number(item.booking_amount || 0), 0
 );
