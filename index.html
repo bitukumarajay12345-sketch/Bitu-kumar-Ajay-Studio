@@ -495,6 +495,23 @@ dashboard.innerHTML = `
     <hr>
     <p>पक्की और पूरी बुकिंग की कुल रकम: ₹${confirmedAmount + completedAmount}</p>
     <p>नई बुकिंग की संभावित रकम: ₹${pendingAmount}</p>
+    <div style="margin-top:20px;">
+  <h4>📈 Booking Overview</h4>
+  <p>नई बुकिंग: ${newBookings.length}</p>
+  <div style="background:#333;height:14px;border-radius:10px;overflow:hidden;">
+    <div style="background:#d7b46a;width:${totalBookings ? (newBookings.length / totalBookings) * 100 : 0}%;height:14px;"></div>
+  </div>
+
+  <p>Confirmed: ${confirmedBookings.length}</p>
+  <div style="background:#333;height:14px;border-radius:10px;overflow:hidden;">
+    <div style="background:#d7b46a;width:${totalBookings ? (confirmedBookings.length / totalBookings) * 100 : 0}%;height:14px;"></div>
+  </div>
+
+  <p>Completed: ${completedBookings.length}</p>
+  <div style="background:#333;height:14px;border-radius:10px;overflow:hidden;">
+    <div style="background:#d7b46a;width:${totalBookings ? (completedBookings.length / totalBookings) * 100 : 0}%;height:14px;"></div>
+  </div>
+</div>
   </div>
 `;
 
