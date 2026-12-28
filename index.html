@@ -467,7 +467,7 @@ const completedBookings = data.filter(
 );
 
 const newBookings = data.filter(
-  item => item.booking_status === "New Booking"
+  item => String(item.booking_status || "").trim().toLowerCase() === "new booking"
 );
 
 const confirmedAmount = confirmedBookings.reduce(
