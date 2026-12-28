@@ -467,9 +467,12 @@ const completedBookings = data.filter(
   item => item.booking_status === "Completed"
 );
 
-const newBookings = data.filter(
-  item => String(item.booking_status || "").trim().toLowerCase() === "new booking"
-);
+const newBookings = data.filter(function(item) {
+  return String(item.booking_status || "")
+    .trim()
+    .toLowerCase()
+    .includes("new");
+});
 
 const confirmedAmount = confirmedBookings.reduce(
   (sum, item) => sum + Number(item.booking_amount || 0), 0
