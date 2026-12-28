@@ -599,6 +599,22 @@ const statusSelect = document.createElement("select");
 });
 
 statusSelect.value = item.booking_status || "New Booking";
+   function setBookingStatusColor() {
+  if (statusSelect.value === "New Booking") {
+    statusSelect.style.background = "#fff3cd";
+    statusSelect.style.color = "#856404";
+  } else if (statusSelect.value === "Confirmed") {
+    statusSelect.style.background = "#d4edda";
+    statusSelect.style.color = "#155724";
+  } else if (statusSelect.value === "Completed") {
+    statusSelect.style.background = "#cce5ff";
+    statusSelect.style.color = "#004085";
+  }
+}
+
+setBookingStatusColor();
+
+statusSelect.addEventListener("change", setBookingStatusColor);
 card.appendChild(statusSelect);
 
 const updateButton = document.createElement("button");
