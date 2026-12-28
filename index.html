@@ -528,37 +528,63 @@ const pendingAmount = newBookings.reduce(
   (sum, item) => sum + Number(item.booking_amount || 0), 0
 );
 
+
 dashboard.innerHTML = `
   <div class="card">
-    <h3>📊 Professional Dashboard</h3>
-    <p>कुल बुकिंग: ${totalBookings}</p>
-    <p>Confirmed बुकिंग: ${confirmedBookings.length}</p>
-    <p>Completed बुकिंग: ${completedBookings.length}</p>
+    <h3>📊 Total Bookings</h3>
+    <h2>${totalBookings}</h2>
+    <p>कुल बुकिंग</p>
+  </div>
+
+  <div class="card">
+    <h3>🆕 New Bookings</h3>
+    <h2>${newBookings.length}</h2>
+    <p>नई बुकिंग</p>
+  </div>
+
+  <div class="card">
+    <h3>✅ Confirmed</h3>
+    <h2>${confirmedBookings.length}</h2>
+    <p>पक्की बुकिंग</p>
+  </div>
+
+  <div class="card">
+    <h3>🎬 Completed</h3>
+    <h2>${completedBookings.length}</h2>
+    <p>पूरी हुई बुकिंग</p>
+  </div>
+
+  <div class="card">
+    <h3>💰 Confirmed + Completed Value</h3>
+    <h2>₹${confirmedAmount + completedAmount}</h2>
+    <p>पक्की और पूरी बुकिंग की कुल रकम</p>
+  </div>
+
+  <div class="card">
+    <h3>⏳ Expected Amount</h3>
+    <h2>₹${pendingAmount}</h2>
+    <p>नई बुकिंग की संभावित रकम</p>
+  </div>
+
+  <div class="card">
+    <h3>📈 Booking Overview</h3>
     <p>नई बुकिंग: ${newBookings.length}</p>
-    <hr>
-    <p>पक्की और पूरी बुकिंग की कुल रकम: ₹${confirmedAmount + completedAmount}</p>
-    <p>Confirmed बुकिंग की रकम: ₹${confirmedAmount}</p>
-<p>Completed बुकिंग की रकम: ₹${completedAmount}</p>
-    <p>नई बुकिंग की संभावित रकम: ₹${pendingAmount}</p>
-    <div style="margin-top:20px;">
-  <h4>📈 Booking Overview</h4>
-  <p>नई बुकिंग: ${newBookings.length}</p>
-  <div style="background:#333;height:14px;border-radius:10px;overflow:hidden;">
-    <div style="background:#d7b46a;width:${totalBookings ? (newBookings.length / totalBookings) * 100 : 0}%;height:14px;"></div>
-  </div>
+    <div style="background:#333;height:14px;border-radius:10px;overflow:hidden;">
+      <div style="background:#d7b46a;width:${totalBookings ? (newBookings.length / totalBookings) * 100 : 0}%;height:14px;"></div>
+    </div>
 
-  <p>Confirmed: ${confirmedBookings.length}</p>
-  <div style="background:#333;height:14px;border-radius:10px;overflow:hidden;">
-    <div style="background:#d7b46a;width:${totalBookings ? (confirmedBookings.length / totalBookings) * 100 : 0}%;height:14px;"></div>
-  </div>
+    <p>Confirmed: ${confirmedBookings.length}</p>
+    <div style="background:#333;height:14px;border-radius:10px;overflow:hidden;">
+      <div style="background:#d7b46a;width:${totalBookings ? (confirmedBookings.length / totalBookings) * 100 : 0}%;height:14px;"></div>
+    </div>
 
-  <p>Completed: ${completedBookings.length}</p>
-  <div style="background:#333;height:14px;border-radius:10px;overflow:hidden;">
-    <div style="background:#d7b46a;width:${totalBookings ? (completedBookings.length / totalBookings) * 100 : 0}%;height:14px;"></div>
-  </div>
-</div>
+    <p>Completed: ${completedBookings.length}</p>
+    <div style="background:#333;height:14px;border-radius:10px;overflow:hidden;">
+      <div style="background:#d7b46a;width:${totalBookings ? (completedBookings.length / totalBookings) * 100 : 0}%;height:14px;"></div>
+    </div>
   </div>
 `;
+
 
   data.forEach(function(item) {
     const card = document.createElement("div");
