@@ -457,23 +457,18 @@ async function loadAdminPanel() {
   status.textContent = "कुल बुकिंग: " + data.length;
  // PROFESSIONAL DASHBOARD SUMMARY
 const totalBookings = data.length;
-console.log("Booking Status:", data.map(item => item.booking_status));
- dashboard.innerHTML = "<p>जाँच: " + JSON.stringify(data.map(item => item.booking_status)) + "</p>";
 
-const confirmedBookings = data.filter(
-  item => item.booking_status === "Confirmed"
+const confirmedBookings = data.filter(item =>
+  String(item.booking_status || "").trim().toLowerCase() === "confirmed"
 );
 
-const completedBookings = data.filter(
-  item => item.booking_status === "Completed"
+const completedBookings = data.filter(item =>
+  String(item.booking_status || "").trim().toLowerCase() === "completed"
 );
 
-const newBookings = data.filter(function(item) {
-  return String(item.booking_status || "")
-    .trim()
-    .toLowerCase()
-    .includes("new");
-});
+const newBookings = data.filter(item =>
+  String(item.booking_status || "").trim().toLowerCase().includes("new")
+);
 
 const confirmedAmount = confirmedBookings.reduce(
   (sum, item) => sum + Number(item.booking_amount || 0), 0
@@ -497,6 +492,7 @@ dashboard.innerHTML = `
     <hr>
     <p>पक्की और पूरी बुकिंग की कुल रकम: ₹${confirmedAmount + completedAmount}</p>
     <p>नई बुकिंग की संभावित रकम: ₹${pendingAmount}</p>
+    <p>जाँच: ${JSON.stringify(data.map(item => item.booking_status))}</p>
   </div>
 `;
 
