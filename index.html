@@ -473,7 +473,56 @@ async function loadAdminPanel() {
   card.appendChild(p);
 });
 
-const statusLabel = document.createElement("label");
+// Booking Amount
+const amountLabel = document.createElement("label");
+amountLabel.textContent = "बुकिंग की रकम (₹):";
+card.appendChild(amountLabel);
+
+const amountInput = document.createElement("input");
+amountInput.type = "number";
+amountInput.min = "0";
+amountInput.step = "0.01";
+amountInput.placeholder = "बुकिंग की रकम डालें";
+amountInput.value = item.booking_amount || 0;
+card.appendChild(amountInput);
+
+const amountButton = document.createElement("button");
+amountButton.type = "button";
+amountButton.className = "btn";
+amountButton.textContent = "रकम सेव करें";
+
+amountButton.addEventListener("click", async function() {
+  const amount = Number(amountInput.value);
+
+  if (amountInput.value === "" || !Number.isFinite(amount) || amount < 0) {
+    alert("कृपया सही रकम डालें।");
+    return;
+  }
+
+  amountButton.disabled = true;
+  amountButton.textContent = "सेव हो रहा है...";
+
+  try {
+    const { error } = await supabaseClient
+      .from("bookings")
+      .update({ booking_amount: amount })
+      .eq("id", item.id);
+
+    if (error) throw error;
+
+    item.booking_amount = amount;
+    alert("बुकिंग की रकम सेव हो गई!");
+    amountButton.textContent = "रकम सेव हो गई!";
+  } catch (error) {
+    alert("रकम सेव नहीं हुई: " + error.message);
+    amountButton.textContent = "रकम सेव करें";
+  } finally {
+    amountButton.disabled = false;
+  }
+});
+
+card.appendChild(amountButton);
+   const statusLabel = document.createElement("label");
 statusLabel.textContent = "बुकिंग का Status बदलें:";
 card.appendChild(statusLabel);
 
