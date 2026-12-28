@@ -417,6 +417,7 @@ async function loadAdminPanel() {
   const panel = document.getElementById("adminPanel");
   const status = document.getElementById("bookingStatus");
   const list = document.getElementById("bookingList");
+ const dashboard = document.getElementById("dashboardSummary");
 
   const { data: sessionData } =
     await supabaseClient.auth.getSession();
