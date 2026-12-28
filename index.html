@@ -455,6 +455,45 @@ async function loadAdminPanel() {
   }
 
   status.textContent = "कुल बुकिंग: " + data.length;
+ // PROFESSIONAL DASHBOARD SUMMARY
+const totalBookings = data.length;
+
+const confirmedBookings = data.filter(
+  item => item.booking_status === "Confirmed"
+);
+
+const completedBookings = data.filter(
+  item => item.booking_status === "Completed"
+);
+
+const newBookings = data.filter(
+  item => item.booking_status === "New Booking"
+);
+
+const confirmedAmount = confirmedBookings.reduce(
+  (sum, item) => sum + Number(item.booking_amount || 0), 0
+);
+
+const completedAmount = completedBookings.reduce(
+  (sum, item) => sum + Number(item.booking_amount || 0), 0
+);
+
+const pendingAmount = newBookings.reduce(
+  (sum, item) => sum + Number(item.booking_amount || 0), 0
+);
+
+dashboard.innerHTML = `
+  <div class="card">
+    <h3>📊 Professional Dashboard</h3>
+    <p>कुल बुकिंग: ${totalBookings}</p>
+    <p>Confirmed बुकिंग: ${confirmedBookings.length}</p>
+    <p>Completed बुकिंग: ${completedBookings.length}</p>
+    <p>नई बुकिंग: ${newBookings.length}</p>
+    <hr>
+    <p>पक्की और पूरी बुकिंग की कुल रकम: ₹${confirmedAmount + completedAmount}</p>
+    <p>नई बुकिंग की संभावित रकम: ₹${pendingAmount}</p>
+  </div>
+`;
 
   data.forEach(function(item) {
     const card = document.createElement("div");
