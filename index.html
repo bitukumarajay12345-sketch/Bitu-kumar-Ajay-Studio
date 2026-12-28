@@ -599,19 +599,20 @@ const statusSelect = document.createElement("select");
 });
 
 statusSelect.value = item.booking_status || "New Booking";
-   function setBookingStatusColor() {
-  if (statusSelect.value === "New Booking") {
-    statusSelect.style.background = "#fff3cd";
-    statusSelect.style.color = "#856404";
-  } else if (statusSelect.value === "Confirmed") {
-    statusSelect.style.background = "#d4edda";
-    statusSelect.style.color = "#155724";
-  } else if (statusSelect.value === "Completed") {
-    statusSelect.style.background = "#cce5ff";
-    statusSelect.style.color = "#004085";
+function setBookingStatusColor() {
+  const currentStatus = statusSelect.value.trim().toLowerCase();
+
+  if (currentStatus === "new booking" || currentStatus === "नई बुकिंग") {
+    statusSelect.style.setProperty("background-color", "#fff3cd", "important");
+    statusSelect.style.setProperty("color", "#856404", "important");
+  } else if (currentStatus === "confirmed") {
+    statusSelect.style.setProperty("background-color", "#d4edda", "important");
+    statusSelect.style.setProperty("color", "#155724", "important");
+  } else if (currentStatus === "completed") {
+    statusSelect.style.setProperty("background-color", "#cce5ff", "important");
+    statusSelect.style.setProperty("color", "#004085", "important");
   }
 }
-
 setBookingStatusColor();
 
 statusSelect.addEventListener("change", setBookingStatusColor);
