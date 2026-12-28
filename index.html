@@ -490,9 +490,6 @@ dashboard.innerHTML = `
     <p>कुल बुकिंग: ${totalBookings}</p>
     <p>Confirmed बुकिंग: ${confirmedBookings.length}</p>
     <p>Completed बुकिंग: ${completedBookings.length}</p>
-    const newBookings = data.filter(item =>
-  item.booking_status === "New Booking"
-);
     <p>जाँच: ${JSON.stringify(data.map(item => item.booking_status))}</p>
     <hr>
     <p>पक्की और पूरी बुकिंग की कुल रकम: ₹${confirmedAmount + completedAmount}</p>
